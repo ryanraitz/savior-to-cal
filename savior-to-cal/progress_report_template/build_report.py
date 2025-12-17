@@ -1,13 +1,23 @@
 #!/usr/bin/env python3
 """
-build_report.py (dietGo / progress_report_template)
+build_report.py — Windows/macOS safe (relative paths)
 
-What it does:
-- Reads ../reports/report.json (written by your GUI)
-- Injects {{TOKENS}} and window.REPORT_DATA into template.html
-- (Optional) Tightens bar-chart paired spacing at build time
-- Writes: ../reports/output/latest.html
-- Calls export.py to render latest.png / latest.pdf via Playwright
+Fixes:
+- _num_from_token is defined at TOP LEVEL (no NameError)
+- No hardcoded ~/Library/... paths (fixes FileNotFoundError on Windows)
+- Always writes reports/output/report-data.js from reports/report.json
+- Writes reports/output/latest.html from progress_report_template/template.html
+- Injects tokens into HTML and injects a safe inline REPORT_DATA fallback
+- Ensures latest.html loads ./report-data.js before any chart JS
+
+Assumed project structure (relative to this file):
+  <PROJECT_ROOT>/
+    reports/report.json
+    reports/output/
+    progress_report_template/
+      build_report.py   <-- this file
+      template.html
+      export.py
 """
 
 from __future__ import annotations
@@ -19,122 +29,151 @@ import subprocess
 from pathlib import Path
 
 
-# --- Paths (relative to this file) ---
-SCRIPT_DIR = Path(__file__).resolve().parent          # .../dietGo/progress_report_template
-BASE_DIR = SCRIPT_DIR.parent                          # .../dietGo
-REPORTS_DIR = BASE_DIR / "reports"
-REPORT_JSON_DEFAULT = REPORTS_DIR / "report.json"
+# -----------------------------
+# Helpers (TOP LEVEL)
+# -----------------------------
+_NUM_RE = re.compile(r"-?\d+(?:\.\d+)?")
 
-TEMPLATE_HTML = SCRIPT_DIR / "template.html"
-EXPORT_PY = SCRIPT_DIR / "export.py"
-
-OUTPUT_DIR = REPORTS_DIR / "output"
-LATEST_HTML = OUTPUT_DIR / "latest.html"
-
-
-def _read_json(path: Path) -> dict:
-    if not path.exists():
-        raise FileNotFoundError(f"Missing report.json at: {path}")
-    return json.loads(path.read_text(encoding="utf-8"))
-
+def _num_from_token(v) -> float:
+    if v is None:
+        return 0.0
+    m = _NUM_RE.search(str(v))
+    return float(m.group(0)) if m else 0.0
 
 def _inject_tokens(html: str, tokens: dict) -> str:
-    """Replace {{TOKEN}} occurrences using the tokens dict."""
-    if not tokens:
+    # Simple {{TOKEN}} replacement
+    for k, v in (tokens or {}).items():
+        html = html.replace("{{" + str(k) + "}}", str(v))
+    return html
+
+def _ensure_report_data_loader(html: str) -> str:
+    loader = '<script src="./report-data.js"></script>'
+    if loader in html:
         return html
-    for k, v in tokens.items():
-        html = html.replace(f"{{{{{k}}}}}", "" if v is None else str(v))
-    return html
-
-
-def _inject_report_data(html: str, report_data: dict) -> str:
-    """Replace the template's window.REPORT_DATA block with the JSON payload."""
-    payload = json.dumps(report_data, ensure_ascii=False)
-
-    # Common form in your template:
-    #   window.REPORT_DATA = window.REPORT_DATA || { ... };
-    pattern = r"window\.REPORT_DATA\s*=\s*window\.REPORT_DATA\s*\|\|\s*\{.*?\}\s*;\s*"
-    new_html, n = re.subn(pattern, f"window.REPORT_DATA = {payload};\n", html, flags=re.S)
-
-    if n == 0:
-        # Fallback: any direct assignment:
-        #   window.REPORT_DATA = { ... };
-        pattern2 = r"window\.REPORT_DATA\s*=\s*\{.*?\}\s*;\s*"
-        new_html, n2 = re.subn(pattern2, f"window.REPORT_DATA = {payload};\n", html, flags=re.S)
-        if n2 == 0:
-            raise RuntimeError("Could not find a window.REPORT_DATA block to replace in template.html")
-
-    return new_html
-
-
-def _tighten_bar_pairs_in_html(html: str, pair_gap_px: int = 3, group_gap_px: int = 6, bar_width_px: int = 16) -> str:
-    """Post-process generated HTML to tighten bar-pair + between-category spacing in renderBars()."""
-
-    # Tighten spacing INSIDE each metric pair (prev vs curr)
-    html = html.replace('barsRow.style.gap = "8px";', f'barsRow.style.gap = "{pair_gap_px}px";')
-    html = html.replace('barsRow.style.gap = "3px";', f'barsRow.style.gap = "{pair_gap_px}px";')
-
-    # Tighten spacing BETWEEN metric groups (Weight vs Bodyfat %, etc.)
-    html = html.replace('host.style.gap = "14px";', f'host.style.gap = "{group_gap_px}px";')
-    html = html.replace('host.style.gap = "6px";', f'host.style.gap = "{group_gap_px}px";')
-
-    # Ensure gap governs spacing (space-between forces wide separation)
-    html = html.replace('host.style.justifyContent = "space-between";', 'host.style.justifyContent = "flex-start";')
-
-    # Slightly widen bars so tighter gaps still look strong
-    html = html.replace('bar.style.width = "14px";', f'bar.style.width = "{bar_width_px}px";')
-    html = html.replace('bar.style.width = "16px";', f'bar.style.width = "{bar_width_px}px";')
-
-    return html
+    # Insert in <head> if possible; otherwise prepend
+    if "<head" in html.lower():
+        # insert right after first <head...>
+        return re.sub(r"(<head[^>]*>)", r"\1\n" + loader, html, count=1, flags=re.I)
+    return loader + "\n" + html
 
 
 def main() -> None:
-    # Allow CLI override:
-    #   python3 build_report.py /path/to/report.json
-    report_json = Path(sys.argv[1]).expanduser().resolve() if len(sys.argv) > 1 else REPORT_JSON_DEFAULT
+    script_dir = Path(__file__).resolve().parent                 # .../progress_report_template
+    base_dir = script_dir.parent                                 # project root
+    reports_dir = base_dir / "reports"
+    output_dir = reports_dir / "output"
+    output_dir.mkdir(parents=True, exist_ok=True)
 
-    if not TEMPLATE_HTML.exists():
-        raise FileNotFoundError(f"Missing template.html at: {TEMPLATE_HTML}")
+    report_json = reports_dir / "report.json"
+    template_html = script_dir / "template.html"
+    export_py = script_dir / "export.py"
+    latest_html = output_dir / "latest.html"
+    report_data_js = output_dir / "report-data.js"
 
-    data = _read_json(report_json)
-    tokens = data.get("tokens", {}) or {}
+    if not report_json.exists():
+        raise FileNotFoundError(f"Missing report.json at: {report_json}")
+    if not template_html.exists():
+        raise FileNotFoundError(f"Missing template.html at: {template_html}")
 
-    # We inject the FULL report json so your front-end has access to everything
-    report_data = data
+    report_data = json.loads(report_json.read_text(encoding="utf-8"))
+    tokens = report_data.get("tokens", {}) or {}
 
     # ------------------------------------------------------------
-    # FORCE donut (macros) colors: Green / Yellow / Pink
-    # charts.js uses it.color for donut strokes, so we enforce here.
+    # Guarantee macro grams for Dietary Changes bars (bar / prev_bar)
+    # Derived from tokens ROW_#_MID / ROW_#_VALUE (strings like "150 g")
+    # ------------------------------------------------------------
+    report_data["bar"] = {
+        "protein_g": _num_from_token(tokens.get("ROW_1_VALUE")),
+        "carbs_g":   _num_from_token(tokens.get("ROW_2_VALUE")),
+        "fat_g":     _num_from_token(tokens.get("ROW_3_VALUE")),
+    }
+    report_data["prev_bar"] = {
+        "protein_g": _num_from_token(tokens.get("ROW_1_MID")),
+        "carbs_g":   _num_from_token(tokens.get("ROW_2_MID")),
+        "fat_g":     _num_from_token(tokens.get("ROW_3_MID")),
+    }
+
+
+    # ------------------------------------------------------------
+    # FORCE donut (macros) colors + ensure label exists
     # ------------------------------------------------------------
     macros = report_data.get("macros")
     if isinstance(macros, list):
         for m in macros:
-            key = (m.get("key") or "").strip().lower()
+            if not isinstance(m, dict):
+                continue
+            key = (m.get("key") or m.get("label") or "").strip().lower()
 
             if key == "protein":
-                m["color"] = "#4CAF50"   # emerald green
+                m["color"] = "#4CAF50"
             elif key in ("carbs", "carb", "carbohydrates"):
-                m["color"] = "#F4C430"   # athletic gold
+                m["color"] = "#F4C430"
             elif key in ("fat", "fats"):
-                m["color"] = "#E57373"   # muted coral
-            
+                m["color"] = "#E57373"
 
-    html = TEMPLATE_HTML.read_text(encoding="utf-8")
+            if "label" not in m and "key" in m:
+                m["label"] = m.get("key")
+
+    # ------------------------------------------------------------
+    # ENRICH macros with Prev/New grams for Dietary Changes bars
+    # tokens hold grams as strings like "150 g"
+    # ------------------------------------------------------------
+    p_prev = _num_from_token(tokens.get("ROW_1_MID"))
+    p_new  = _num_from_token(tokens.get("ROW_1_VALUE"))
+    c_prev = _num_from_token(tokens.get("ROW_2_MID"))
+    c_new  = _num_from_token(tokens.get("ROW_2_VALUE"))
+    f_prev = _num_from_token(tokens.get("ROW_3_MID"))
+    f_new  = _num_from_token(tokens.get("ROW_3_VALUE"))
+
+    if isinstance(macros, list):
+        for m in macros:
+            if not isinstance(m, dict):
+                continue
+            k = (m.get("key") or m.get("label") or "").strip().lower()
+            if k == "protein":
+                m["prev_g"] = p_prev
+                m["new_g"]  = p_new
+            elif k in ("carbs", "carb", "carbohydrates"):
+                m["prev_g"] = c_prev
+                m["new_g"]  = c_new
+            elif k in ("fat", "fats"):
+                m["prev_g"] = f_prev
+                m["new_g"]  = f_new
+
+    # ------------------------------------------------------------
+    # Write report-data.js (source of truth for browser)
+    # ------------------------------------------------------------
+    report_data_js.write_text(
+        "window.REPORT_DATA = " + json.dumps(report_data, ensure_ascii=False) + ";\n",
+        encoding="utf-8"
+    )
+    print("[build_report] wrote:", report_data_js)
+
+    # ------------------------------------------------------------
+    # Build latest.html
+    # ------------------------------------------------------------
+    html = template_html.read_text(encoding="utf-8")
+    html = _ensure_report_data_loader(html)
     html = _inject_tokens(html, tokens)
-    html = _inject_report_data(html, report_data)
 
-    # Keep your spacing tweaks at build time (affects HTML + PNG + PDF)
-    html = _tighten_bar_pairs_in_html(html, pair_gap_px=3, group_gap_px=6, bar_width_px=16)
-
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    LATEST_HTML.write_text(html, encoding="utf-8")
-    print(f"[build_report] wrote: {LATEST_HTML}")
-
-    # Export (PNG/PDF) next to latest.html
-    if EXPORT_PY.exists():
-        subprocess.run([sys.executable, str(EXPORT_PY), str(LATEST_HTML)], check=True)
+    # Inline fallback (won't overwrite external if it loaded)
+    inline = "<script>window.REPORT_DATA = window.REPORT_DATA || " + json.dumps(report_data, ensure_ascii=False) + ";</script>"
+    if "</body>" in html.lower():
+        html = re.sub(r"</body>", inline + "\n</body>", html, count=1, flags=re.I)
     else:
-        print(f"[build_report] export.py not found at {EXPORT_PY} (skipping export)")
+        html += "\n" + inline + "\n"
+
+    latest_html.write_text(html, encoding="utf-8")
+    print("[build_report] wrote:", latest_html)
+
+    # ------------------------------------------------------------
+    # Optional export step (kept compatible with your pipeline)
+    # ------------------------------------------------------------
+    if export_py.exists():
+        try:
+            subprocess.run([sys.executable, str(export_py), str(latest_html)], check=True)
+        except Exception as e:
+            print("[build_report] export.py failed (continuing):", e)
 
 
 if __name__ == "__main__":

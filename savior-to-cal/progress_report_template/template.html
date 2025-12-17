@@ -1,12 +1,20 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{REPORT_TITLE}
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>{{REPORT_TITLE}
 
 }</title>
-  <style>
+<style>
+
+/* --- Dietary Changes bars: ensure % widths map cleanly to values --- */
+.barRow { width: 100%; }
+.barRow .bar { max-width: 100%; }
+.hBarsCol { width: 100%; }
+
+
     :root{
       --bg0:#121417;
       --bg1:#171a1f;
@@ -407,6 +415,15 @@
     
 
     /* Top-right: bars + KPIs */
+
+    /* ===== FIX: keep top-right title from overlapping chart/table on wrap/resize ===== */
+    #card-bars{
+      display:grid;
+      grid-template-rows:auto 1fr;
+      row-gap:14px;
+    }
+    #card-bars .bars-wrap{ margin-top:0 !important; }
+
     .bars-wrap{margin-top:18px;}
     .chart{
       width:100%;
@@ -503,9 +520,10 @@
 
 .comp-table-scroll{
   width:100%;
-  overflow-x:auto; /* allows fit on narrow windows without wrapping */
-  -webkit-overflow-scrolling: touch;
+  overflow-x:hidden; /* no scrollbar */
 }
+.comp-table-scroll::-webkit-scrollbar{display:none;}
+.comp-table-scroll{scrollbar-width:none;}
 
 /* inverted comparison table (Prev/New as rows, metrics as columns) — squeezed */
 .comp-table.inverted{
@@ -901,158 +919,830 @@
       filter: brightness(1.08) drop-shadow(0 18px 36px rgba(0,0,0,.55));
     }
 
+
+
+/* ===== Bottom-right quadrant disclaimer (small + italic, subtle & tight) ===== */
+#card-line{
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#card-line .line-wrap{
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#card-line .brq-disclaimer{
+  margin-top: auto;
+  padding-top: 4px;                 /* tighter */
+  border-top: 1px solid rgba(255,255,255,.08); /* subtler */
+  font-size: 10px;                  /* slightly smaller */
+  line-height: 1.3;
+  font-style: italic;
+  color: rgba(255,255,255,.48);     /* more subtle */
+  text-align: right;
+}
+
+
+/* ===== Top-right table alignment: remove row labels, center columns under bars ===== */
+.comp-table.inverted{
+  width: 100%;
+  table-layout: fixed;
+}
+.comp-table.inverted th,
+.comp-table.inverted td{
+  text-align: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+.comp-table.inverted thead th{
+  font-size: 11px;
+  color: rgba(255,255,255,.72);
+  font-weight: 600;
+  font-size: 10.5px;
+  line-height: 1.15;
+}
+.comp-table.inverted td.prev{ color: rgba(255,255,255,.88); }
+.comp-table.inverted td.curr{ color: rgba(19,209,200,.92); }
+
+/* Match the bar-chart horizontal padding so columns sit under bar groups */
+#chart-bars{ padding-left: 14px; padding-right: 14px; }
+.comp-table-wrap{ padding-left: 14px; padding-right: 14px; box-sizing: border-box; }
+
+
+/* ===== TOP-RIGHT: pixel-uniform header/value centering under bars ===== */
+.comp-table.inverted{ --comp-cols: 6; }
+.comp-table.inverted thead th,
+.comp-table.inverted tbody td{
+  width: calc(100% / var(--comp-cols));
+  text-align: center;
+  white-space: normal;
+}
+.comp-table.inverted thead th{
+  vertical-align: bottom;
+  padding-bottom: 6px;
+}
+.comp-table.inverted tbody td{
+  vertical-align: middle;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+
+/* ===== TOP-RIGHT table: prevent header truncation (e.g., Push-Ups) ===== */
+.comp-table.inverted thead th{
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  word-break: normal;
+  hyphens: auto;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+
+
+/* ===== TOP-RIGHT inverted table: force true column centering (headers + values) ===== */
+.comp-table.inverted th,
+.comp-table.inverted td{
+  text-align: center !important;
+}
+.comp-table.inverted th:first-child,
+.comp-table.inverted td:first-child{
+  text-align: center !important; /* override global first-child left align */
+}
+
+
+/* ===== Top-right data color key ===== */
+.data-color-key{
+  margin-top: 8px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: rgba(255,255,255,.65);
+}
+.data-color-key .key-item{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.data-color-key .swatch{
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.data-color-key .prev-swatch{ background: rgba(255,255,255,.9); }
+.data-color-key .curr-swatch{ background: rgba(19,209,200,.95); }
+
+
+/* ===== Bottom-left: embedded Body Composition (compact) ===== */
+.bl-bodycomp{
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+.bl-subtitle{
+  margin: 0 0 10px 0;
+  font-size: 14px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.72);
+}
+#chart-bars-bl{
+  height: 190px !important;
+}
+
+
+/* ===== Top-left: Dietary Changes tucked under the donut ===== */
+#card-macros .dietary-inline{
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+#card-macros .dietary-inline h2{
+  margin-top: 0;
+  font-size: 14px;
+}
+#card-macros .dietary-inline .macro-compare{
+  margin-top: 8px;
+}
+#card-macros .dietary-inline .macro-compare .mc-legend{
+  font-size: 10.5px;
+  opacity: .75;
+}
+#card-macros .dietary-inline .macro-compare .mc-row{
+  padding: 6px 0;
+}
+
+
+
+/* ===== Top-right: Recomp summary block (compressed to fit 2 KPI rows) ===== */
+.recomp-summary{
+  margin-top: 12px;
+  padding: 10px 10px 8px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 14px;
+  background:
+    radial-gradient(900px 320px at 20% 0%, rgba(19,209,200,.10), rgba(19,209,200,0) 55%),
+    radial-gradient(900px 320px at 90% 0%, rgba(74,166,255,.10), rgba(74,166,255,0) 60%),
+    linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+  box-shadow: 0 14px 34px rgba(0,0,0,.30);
+}
+.recomp-title{
+  font-size: 19px;
+  margin: 0 0 3px 0;
+  color: rgba(255,255,255,.92);
+  font-weight: 850;
+}
+.recomp-sub{
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.66);
+}
+.recomp-kpis{
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.recomp-kpi{
+  padding: 8px 9px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.08);
+  background: rgba(0,0,0,.18);
+}
+.recomp-kpi .k{
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.60);
+  margin-bottom: 5px;
+}
+.recomp-kpi .v{
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: .3px;
+}
+.recomp-kpi .v.pos{ color: rgba(120,255,180,.95); }
+.recomp-kpi .v.neg{ color: rgba(120,255,180,.95); } /* keep green emphasis like your "new" values */
+@media (max-width: 980px){
+  .recomp-kpis{ grid-template-columns: 1fr; }
+  .recomp-title{ font-size: 18px; }
+}
+
+  .recomp-title{ font-size: 20px; }
+}
+
+/* ===== Header disclaimer (replaces chips visually, keeps layout stable) ===== */
+.meta .chips{ display:none !important; } /* keeps structure intact, just hides L/3/T */
+.header-disclaimer{
+  margin-top: 14px;
+  max-width: 520px;
+  margin-left: auto;
+  font-size: 10px;
+  line-height: 1.35;
+  font-style: italic;
+  color: rgba(255,255,255,.42);
+  text-align: right;
+}
+
+
+/* ===== Emphasize recomp headline ===== */
+.recomp-summary h3,
+.recomp-summary .title,
+.recomp-summary .recomp-title{
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: #ffffff;
+  text-shadow:
+    0 0 6px rgba(32,255,178,0.35),
+    0 0 14px rgba(32,255,178,0.25),
+    0 0 28px rgba(32,255,178,0.15);
+}
+/* =================================== */
+
+
+/* ===== Backlit green success headline ===== */
+.recomp-summary h3,
+.recomp-summary .title,
+.recomp-summary .recomp-title{
+  position: relative;
+  z-index: 1;
+}
+
+.recomp-summary h3::after,
+.recomp-summary .title::after,
+.recomp-summary .recomp-title::after{
+  content: "";
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 120%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0,255,170,0.28) 0%,
+    rgba(0,255,170,0.18) 35%,
+    rgba(0,255,170,0.08) 60%,
+    rgba(0,255,170,0.0) 75%
+  );
+  filter: blur(18px);
+  z-index: -1;
+}
+/* ======================================== */
+
+
+/* ===== Revert subtitle to left + add spacing under title ===== */
+.recomp-summary .recomp-sub{
+  text-align: left;
+  margin-top: 6px;
+}
+
+.recomp-summary h3,
+.recomp-summary .title,
+.recomp-summary .recomp-title{
+  margin-bottom: 14px; /* more breathing room under headline */
+}
+/* ============================================================ */
+
+
+/* ===== Macronutrient footnote: disclaimer-style (no markup changes) ===== */
+#var-macrosFootnote,
+[data-var="MACROS_FOOTNOTE"]{
+  display:block;
+  margin-top: 10px;
+  font-size: 11px;
+  line-height: 1.3;
+  font-style: italic;
+  color: rgba(255,255,255,.48);
+  text-align: left;
+}
+/* ===================================================================== */
+
+
+/* ===== RESTORE: EXTREME CURRENT-BAR ANIMATION (curr/right bars only) ===== */
+#card-bars .bar{ position:relative; overflow:hidden; will-change: filter, box-shadow, opacity; }
+
+/* Calm previous bars */
+#card-bars .bar.bar-prev{
+  opacity: 0.65;
+  filter: saturate(0.65) brightness(0.90);
+  box-shadow: none !important;
+}
+
+/* Animated current/new bars */
+#card-bars .bar.bar-curr{
+  background-image: linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,0) 32%);
+  background-blend-mode: screen;
+  animation: currBreathe 1.15s ease-in-out infinite;
+  filter: brightness(1.20) saturate(1.35);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.18),
+    0 0 10px rgba(255,255,255,.18),
+    0 0 28px rgba(255,255,255,.10);
+  z-index: 2;
+}
+
+/* shimmer sweep overlay */
+#card-bars .bar.bar-curr::before{
+  content:"";
+  position:absolute; inset:-40% -60%;
+  background: linear-gradient(115deg,
+    rgba(255,255,255,0) 0%,
+    rgba(255,255,255,.08) 35%,
+    rgba(255,255,255,.34) 50%,
+    rgba(255,255,255,.08) 65%,
+    rgba(255,255,255,0) 100%);
+  transform: translateX(-90%);
+  animation: currShimmer .70s linear infinite;
+  mix-blend-mode: screen; opacity:.9; pointer-events:none;
+}
+@keyframes currShimmer{
+  0%{transform:translateX(-90%);opacity:.25}
+  30%{opacity:.90}
+  100%{transform:translateX(90%);opacity:.25}
+}
+
+/* strobe highlight */
+#card-bars .bar.bar-curr::after{
+  content:"";
+  position:absolute; inset:0;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,0) 28%),
+    radial-gradient(120px 80px at 70% 25%, rgba(255,255,255,.60), rgba(255,255,255,0) 65%);
+  opacity:0;
+  animation: currStrobe 1.05s steps(2,end) infinite;
+  mix-blend-mode: screen;
+  pointer-events:none;
+}
+@keyframes currStrobe{
+  0%, 60% { opacity: 0; }
+  61%     { opacity: .82; }
+  66%     { opacity: 0; }
+  100%    { opacity: 0; }
+}
+
+/* breathing intensity only */
+@keyframes currBreathe{
+  0%{
+    filter: brightness(1.15) saturate(1.22);
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.18),
+      0 0 10px rgba(255,255,255,.16),
+      0 0 24px rgba(255,255,255,.08);
+  }
+  45%{
+    filter: brightness(1.55) saturate(1.85);
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.24),
+      0 0 16px rgba(255,255,255,.48),
+      0 0 64px rgba(255,255,255,.26);
+  }
+  100%{
+    filter: brightness(1.15) saturate(1.22);
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.18),
+      0 0 10px rgba(255,255,255,.16),
+      0 0 24px rgba(255,255,255,.08);
+  }
+}
+
+
+/* ===== Top-left Dietary Changes: Horizontal Prev vs New macro bars (scoped) ===== */
+#card-macros .dietary-hbars-wrap{ margin-top: 10px; }
+
+#card-macros .dietary-hbars-host{
+  height: 190px;              /* compact to fit under donut */
+  padding: 14px 14px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:10px;
+  position:relative;
+
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(255,255,255,.085) 0px,
+    rgba(255,255,255,.085) 1px,
+    rgba(255,255,255,0) 1px,
+    rgba(255,255,255,0) 28px
+  );
+  background-origin: content-box;
+  background-clip: content-box;
+}
+
+#card-macros .dietary-hbars-host .hGroup{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  flex: 1 1 0;
+  min-width:0;
+}
+
+#card-macros .dietary-hbars-host .hLabelCol{
+  width:92px;
+  flex:0 0 92px;
+  text-align:left;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+#card-macros .dietary-hbars-host .hLabel{
+  font-size:12px;
+  font-weight:850;
+  letter-spacing:.2px;
+  opacity:.95;
+}
+
+#card-macros .dietary-hbars-host .hBarsCol{
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  align-items:flex-start;
+  position:relative;
+}
+
+#card-macros .dietary-hbars-host .barRow{
+  display:grid;
+  grid-template-columns: 40px 1fr 64px;
+  column-gap: 8px;
+  align-items:center;
+  width:100%;
+  min-width:0;
+}
+
+#card-macros .dietary-hbars-host .tag{
+  width:40px;
+  flex:0 0 40px;
+  font-size:10px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.45);
+  font-weight:900;
+  text-align:left;
+}
+#card-macros .dietary-hbars-host .valG{
+  width:64px;
+  flex:0 0 64px;
+  text-align:left;
+  font-variant-numeric: tabular-nums;
+  font-size:12px;
+  font-weight:900;
+  color:rgba(255,255,255,.86);
+  white-space:nowrap;
+}
+
+#card-macros .dietary-hbars-host .bar{
+  height:12px;
+  width:0px; /* JS sets */
+  border-radius:2px;
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow: 0 10px 25px rgba(0,0,0,.25);
+  position:relative;
+  overflow:hidden;
+  will-change: filter, box-shadow, opacity;
+  transition: filter 180ms ease, transform 180ms cubic-bezier(.16,.9,.2,1);
+}
+
+
+#card-macros .dietary-hbars-host .barRow .bar{
+  justify-self:start;
+  width: var(--w, 0%);
+  max-width: 100%;
+  min-width: 0;
+}
+#card-macros .dietary-hbars-host .bar:hover{
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+}
+
+#card-macros .dietary-hbars-host .bar-prev{
+  opacity: 0.65;
+  filter: saturate(0.65) brightness(0.90);
+  box-shadow: none;
+}
+
+#card-macros .dietary-hbars-host .bar-curr{
+  background-image: linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,0) 32%);
+  background-blend-mode: screen;
+  animation: dietaryCurrBreathe 1.15s ease-in-out infinite;
+  filter: brightness(1.20) saturate(1.35);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.18),
+    0 0 10px rgba(255,255,255,.18),
+    0 0 28px rgba(255,255,255,.10);
+  z-index:2;
+}
+
+@keyframes dietaryCurrBreathe{
+  0%{
+    filter: brightness(1.15) saturate(1.22);
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.18),
+      0 0 10px rgba(255,255,255,.16),
+      0 0 24px rgba(255,255,255,.08);
+  }
+  45%{
+    filter: brightness(1.55) saturate(1.85);
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.24),
+      0 0 16px rgba(255,255,255,.48),
+      0 0 64px rgba(255,255,255,.26);
+  }
+  100%{
+    filter: brightness(1.15) saturate(1.22);
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.18),
+      0 0 10px rgba(255,255,255,.16),
+      0 0 24px rgba(255,255,255,.08);
+  }
+}
+
+#card-macros .dietary-hbars-host .bar-curr::before{
+  content:"";
+  position:absolute; inset:-40% -60%;
+  background: linear-gradient(115deg,
+    rgba(255,255,255,0) 0%,
+    rgba(255,255,255,.08) 35%,
+    rgba(255,255,255,.34) 50%,
+    rgba(255,255,255,.08) 65%,
+    rgba(255,255,255,0) 100%);
+  transform: translateX(-90%);
+  animation: dietaryCurrShimmer .70s linear infinite;
+  mix-blend-mode: screen; opacity:.9; pointer-events:none;
+}
+@keyframes dietaryCurrShimmer{
+  0%{transform:translateX(-90%);opacity:.25}
+  30%{opacity:.90}
+  100%{transform:translateX(90%);opacity:.25}
+}
+
+#card-macros .dietary-hbars-host .bar-curr::after{
+  content:"";
+  position:absolute; inset:0;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,0) 28%),
+    radial-gradient(120px 80px at 70% 25%, rgba(255,255,255,.60), rgba(255,255,255,0) 65%);
+  opacity:0;
+  animation: dietaryCurrStrobe 1.05s steps(2,end) infinite;
+  mix-blend-mode: screen;
+  pointer-events:none;
+}
+@keyframes dietaryCurrStrobe{
+  0%, 60% { opacity: 0; }
+  61%     { opacity: .82; }
+  66%     { opacity: 0; }
+  100%    { opacity: 0; }
+}
+
+/* % change at far right */
+#card-macros .dietary-hbars-host .pct{
+  width:104px;
+  text-align:right;
+  align-self:center;
+  font-weight:800;
+  font-size:11px;
+  font-variant-numeric: tabular-nums;
+  white-space:nowrap;
+  pointer-events:none;
+}
+#card-macros .dietary-hbars-host .pct.good{ color: rgba(150,255,170,.96); }
+#card-macros .dietary-hbars-host .pct.bad{  color: rgba(255,140,140,.86); }
+#card-macros .dietary-hbars-host .pct.neutral{ color: rgba(255,255,255,.55); }
+
+#card-macros .dietary-hbars-host .barRow .bar{
+  /* IMPORTANT: allow JS-set % widths to actually apply (do NOT override with width:auto!important) */
+  flex: 0 0 auto;
+  width: var(--w, 0%);
+  max-width: 100%;
+  min-width: 0;
+}
+/* ======================================================================= */
+
 </style>
 </head>
-
 <body>
-  <div class="page" id="page">
-    <div class="inner">
-      <div class="header">
-        <div class="title">
-          <h1 id="var-reportTitle" data-var="REPORT_TITLE"><span class="token">{{REPORT_TITLE}}</span></h1>
-          <div class="subtitle" id="var-subtitle" data-var="REPORT_SUBTITLE">
-            <span class="token">{{REPORT_SUBTITLE}}</span>
-          </div>
-        </div>
+<div class="page" id="page">
+<div class="inner">
+<div class="header">
+<div class="title">
+<h1 data-var="REPORT_TITLE" id="var-reportTitle"><span class="token">{{REPORT_TITLE}}</span></h1>
+<div class="subtitle" data-var="REPORT_SUBTITLE" id="var-subtitle">
+<span class="token">{{REPORT_SUBTITLE}}</span>
+</div>
+</div>
+<div class="meta">
+<div class="client" data-var="CLIENT_LABEL" id="var-clientLabel"><span class="token">{{CLIENT_LABEL}}</span></div>
+<div class="date" data-var="REPORT_DATE" id="var-reportDate"><span class="token">{{REPORT_DATE}}</span></div>
+<div class="chips">
+<div data-var="HEADER_CHIP_1" id="var-chip1"><span class="token">{{HEADER_CHIP_1}}</span></div>
+<div data-var="HEADER_CHIP_2" id="var-chip2"><span class="token">{{HEADER_CHIP_2}}</span></div>
+<div data-var="HEADER_CHIP_3" id="var-chip3"><span class="token">{{HEADER_CHIP_3}}</span></div>
+</div>
+<div class="header-disclaimer">This report is for educational purposes only and does not constitute medical or dietary treatment. Consult a licensed healthcare professional before making significant dietary or lifestyle changes.</div>
+</div>
+</div>
+<div class="rule"></div>
+<div class="grid">
+<!-- TOP LEFT -->
+<section class="card" id="card-macros">
+<h2 data-var="MACROS_TITLE" id="var-macrosTitle"><span class="token">{{MACROS_TITLE}}</span></h2>
+<div class="macroDonutShell">
+<div class="macroDonutGrid">
+<div class="macroViz">
+<div class="donutWrap" id="donutWrap">
+<svg aria-label="Macro donut chart" id="donut" viewbox="0 0 200 200"></svg>
+<div aria-hidden="true" class="tip" id="tip" role="tooltip">
+<div class="tTitle"><span class="tDot" id="tipDot"></span><span id="tipTitle">—</span></div>
+<div class="tLine"><span>Grams</span><b id="tipG">—</b></div>
+<div class="tLine"><span>Calories</span><b id="tipC">—</b></div>
+<div class="tLine"><span>Share</span><b id="tipP">—</b></div>
+<div class="tLine" style="margin-top:8px; opacity:.9"><span>Examples</span><b id="tipE" style="font-weight:900">—</b></div>
+<div id="tipList" style="margin-top:6px; display:grid; gap:6px;"></div>
+</div>
+<div class="center">
+<div class="centerBox">
+<div class="centerLabel">Total Calories</div>
+<div class="centerVal" id="cal">—</div>
+<div class="centerSub" id="sub">Macro targets</div>
+</div>
+</div>
+</div>
+</div>
+<div class="macroInfo">
+<div class="legend" id="legend"></div>
+</div>
+</div>
+</div>
+<div class="dietary-inline">
+<h2 data-var="TABLE_TITLE" id="var-tableTitle"><span class="token">{{TABLE_TITLE}}</span></h2>
 
-        <div class="meta">
-          <div class="client" id="var-clientLabel" data-var="CLIENT_LABEL"><span class="token">{{CLIENT_LABEL}}</span></div>
-          <div class="date" id="var-reportDate" data-var="REPORT_DATE"><span class="token">{{REPORT_DATE}}</span></div>
-          <div class="chips">
-            <div id="var-chip1" data-var="HEADER_CHIP_1"><span class="token">{{HEADER_CHIP_1}}</span></div>
-            <div id="var-chip2" data-var="HEADER_CHIP_2"><span class="token">{{HEADER_CHIP_2}}</span></div>
-            <div id="var-chip3" data-var="HEADER_CHIP_3"><span class="token">{{HEADER_CHIP_3}}</span></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="rule"></div>
-
-      <div class="grid">
-
-        <!-- TOP LEFT -->
-        <section class="card" id="card-macros">
-          <h2 id="var-macrosTitle" data-var="MACROS_TITLE"><span class="token">{{MACROS_TITLE}}</span></h2>
-          <div class="macroDonutShell">
-            <div class="macroDonutGrid">
-              <div class="macroViz">
-                <div class="donutWrap" id="donutWrap">
-                  <svg id="donut" viewBox="0 0 200 200" aria-label="Macro donut chart"></svg>
-
-                  <div class="tip" id="tip" role="tooltip" aria-hidden="true">
-                    <div class="tTitle"><span class="tDot" id="tipDot"></span><span id="tipTitle">—</span></div>
-                    <div class="tLine"><span>Grams</span><b id="tipG">—</b></div>
-                    <div class="tLine"><span>Calories</span><b id="tipC">—</b></div>
-                    <div class="tLine"><span>Share</span><b id="tipP">—</b></div>
-                    <div class="tLine" style="margin-top:8px; opacity:.9"><span>Examples</span><b id="tipE" style="font-weight:900">—</b></div>
-                    <div id="tipList" style="margin-top:6px; display:grid; gap:6px;"></div>
-                  </div>
-
-                  <div class="center">
-                    <div class="centerBox">
-                      <div class="centerLabel">Total Calories</div>
-                      <div class="centerVal" id="cal">—</div>
-                      <div class="centerSub" id="sub">Macro targets</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="macroInfo">
-                <div class="legend" id="legend"></div>
-              </div>
-            </div>
-          </div>
-
-<div class="tiny" id="var-macrosFootnote" data-var="MACROS_FOOTNOTE"><span class="token">{{MACROS_FOOTNOTE}}</span></div>
-        </section>
-
-        <!-- TOP RIGHT -->
-        <section class="card" id="card-bars">
-          <h2 id="var-barsTitle" data-var="BARS_TITLE"><span class="token">{{BARS_TITLE}}</span></h2>
-          <div class="bars-wrap">
-            <div class="chart" id="chart-bars" aria-label="Bar chart"></div>
-
-            <div class="kpis kpis-bars" aria-label="Legend">
-
-<div class="comp-table-wrap" aria-label="Previous vs Current comparison">
-  <div class="comp-table-scroll" aria-label="Scrollable comparison table">
-    <table class="comp-table inverted" aria-label="Prev vs New comparison">
-      <thead>
-        <tr id="comp-table-head-row">
-          <th></th>
-          <!-- metric headers injected by JS -->
-        </tr>
-      </thead>
-      <tbody>
-        <tr id="comp-row-prev">
-          <td class="row-label">Prev</td>
-        </tr>
-        <tr id="comp-row-new">
-          <td class="row-label">New</td>
-        </tr>
-      </tbody>
-    </table>
+  <div class="dietary-hbars-wrap">
+    <div class="dietary-hbars-host hHost" id="dietaryMacroBars"></div>
   </div>
+
+<div class="tiny" data-var="MACROS_FOOTNOTE" id="var-macrosFootnote"><span class="token">{{MACROS_FOOTNOTE}}</span></div>
+</div></section>
+<!-- TOP RIGHT -->
+<section class="card" id="card-bars">
+<h2 data-var="BARS_TITLE" id="var-barsTitle"><span class="token">{{BARS_TITLE}}</span></h2>
+<div class="bars-wrap">
+<div aria-label="Bar chart" class="chart" id="chart-bars"></div>
+<div aria-label="Legend" class="kpis kpis-bars">
+<div aria-label="Previous vs Current comparison" class="comp-table-wrap">
+<div aria-label="Scrollable comparison table" class="comp-table-scroll">
+<table aria-label="Prev vs New comparison" class="comp-table inverted">
+<thead>
+<tr id="comp-table-head-row">
+<th></th>
+<!-- metric headers injected by JS -->
+</tr>
+</thead>
+<tbody>
+<tr id="comp-row-prev">
+<td class="row-label">Prev</td>
+</tr>
+<tr id="comp-row-new">
+<td class="row-label">New</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="data-color-key">
+<div class="key-item">
+<span class="swatch prev-swatch"></span>
+<span>Previous</span>
+</div>
+<div class="key-item">
+<span class="swatch curr-swatch"></span>
+<span>New</span>
+</div>
+</div>
+</div>
+</div>
+
+<div aria-label="Recomposition summary" class="recomp-summary">
+<div class="recomp-title">You’re recomping successfully.</div>
+<div class="recomp-sub">Fat ↓  |  Lean Mass ↑  |  Performance ↑</div>
+<div class="recomp-kpis">
+<div class="recomp-kpi">
+<div class="k">Fat change</div>
+<div class="v neg">-6.8 lb</div>
+</div>
+<div class="recomp-kpi">
+<div class="k">Lean mass</div>
+<div class="v pos">+4.2 lb</div>
+</div>
+<div class="recomp-kpi">
+<div class="k">Strength</div>
+<div class="v pos">+18%</div>
+</div>
+
+<div class="recomp-kpi">
+<div class="k">Calorie goal</div>
+<div class="v pos">3,025</div>
+</div>
+<div class="recomp-kpi">
+<div class="k">Weight</div>
+<div class="v pos">186</div>
+</div>
+<div class="recomp-kpi">
+<div class="k">Daily steps</div>
+<div class="v pos">9,250</div>
 </div>
 
 </div>
-          </div>
-        </section>
-
-        <!-- BOTTOM LEFT -->
-        <section class="card" id="card-table">
-          <h2 id="var-tableTitle" data-var="TABLE_TITLE"><span class="token">{{TABLE_TITLE}}</span></h2>
-
-          
-          <div class="macro-compare" id="macro-compare" aria-label="Prev vs New macro grams chart">
-            <div class="mc-legend">
-              <span><span class="sw" style="background:rgba(255,255,255,.12)"></span> Baseline</span>
-              <span><span class="sw" style="background:rgba(255,255,255,.32)"></span> Updated</span>
-            </div>
-
-            <!-- rows injected by JS -->
-          </div>
-
+</div>
 </section>
+<!-- BOTTOM LEFT -->
+<section class="card" id="card-table">
+<!-- rows injected by JS -->
+</section></div>
+<div class="bl-bodycomp">
+<h3 class="bl-subtitle">Body Composition</h3>
+<div class="bars-wrap">
+<div aria-label="Bar chart" class="chart" id="chart-bars-bl"></div>
+<div aria-label="Legend" class="kpis kpis-bars">
+<div aria-label="Previous vs Current comparison" class="comp-table-wrap">
+<div aria-label="Scrollable comparison table" class="comp-table-scroll">
+<table aria-label="Prev vs New comparison" class="comp-table inverted">
+<thead>
+<tr id="comp-table-head-row-bl">
+<th></th>
+<!-- metric headers injected by JS -->
+</tr>
+</thead>
+<tbody>
+<tr id="comp-row-prev">
+<td class="row-label">Prev</td>
+</tr>
+<tr id="comp-row-new">
+<td class="row-label">New</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="data-color-key">
+<div class="key-item">
+<span class="swatch prev-swatch"></span>
+<span>Previous</span>
+</div>
+<div class="key-item">
+<span class="swatch curr-swatch"></span>
+<span>New</span>
+</div>
+</div>
+</div>
+</div>
+</div>
 
-        <!-- BOTTOM RIGHT -->
-        <section class="card" id="card-line">
-          <h2 id="var-lineTitle" data-var="LINE_TITLE"><span class="token">{{LINE_TITLE}}</span></h2>
-          <div class="line-wrap">
-            <div class="gtTop">
-              <div class="gtLegend" aria-label="Trajectory legend">
-                <span class="gtKey"><i class="gtSwatch gtReal"></i> Realistic</span>
-                <span class="gtKey"><i class="gtSwatch gtOpt"></i> Optimized</span>
-                <span class="gtKey"><i class="gtSwatch gtNow"></i> You are here</span>
-              </div>
+<!-- BOTTOM RIGHT -->
+<section class="card" id="card-line">
+<h2 data-var="LINE_TITLE" id="var-lineTitle"><span class="token">{{LINE_TITLE}}</span></h2>
+<div class="line-wrap">
+<div class="gtTop">
+<div aria-label="Trajectory legend" class="gtLegend">
+<span class="gtKey"><i class="gtSwatch gtReal"></i> Realistic</span>
+<span class="gtKey"><i class="gtSwatch gtOpt"></i> Optimized</span>
+<span class="gtKey"><i class="gtSwatch gtNow"></i> You are here</span>
+</div>
+<div aria-label="Trajectory stats" class="gtStats">
+<div class="gtStat">
+<div class="gtStatLabel">Realistic ETA</div>
+<div class="gtStatVal" id="gtEtaReal">—</div>
+</div>
+<div class="gtStat">
+<div class="gtStatLabel">Optimized ETA</div>
+<div class="gtStatVal" id="gtEtaOpt">—</div>
+</div>
+</div>
+</div>
+<div aria-label="Goal timeline chart" class="line" id="chart-line">
+<div class="axis-label" data-var="AXIS_TOP" id="var-axisTop" style="left:10px; top:10px"><span class="token">{{AXIS_TOP}}</span></div>
+<div class="axis-label" data-var="AXIS_BOTTOM" id="var-axisBottom" style="left:10px; bottom:10px"><span class="token">{{AXIS_BOTTOM}}</span></div>
+<div class="axis-label" data-var="AXIS_RIGHT" id="var-axisRight" style="right:10px; bottom:10px"><span class="token">{{AXIS_RIGHT}}</span></div>
+</div>
+<div class="brq-disclaimer">
+  This report is for educational purposes only and does not constitute medical or dietary treatment.
+  Consult a licensed healthcare professional before making significant dietary or lifestyle changes.
+</div>
+</div>
+</section>
+</div>
+</div>
 
-              <div class="gtStats" aria-label="Trajectory stats">
-                <div class="gtStat">
-                  <div class="gtStatLabel">Realistic ETA</div>
-                  <div class="gtStatVal" id="gtEtaReal">—</div>
-                </div>
-                <div class="gtStat">
-                  <div class="gtStatLabel">Optimized ETA</div>
-                  <div class="gtStatVal" id="gtEtaOpt">—</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="line" id="chart-line" aria-label="Goal timeline chart">
-              <div class="axis-label" style="left:10px; top:10px" id="var-axisTop" data-var="AXIS_TOP"><span class="token">{{AXIS_TOP}}</span></div>
-              <div class="axis-label" style="left:10px; bottom:10px" id="var-axisBottom" data-var="AXIS_BOTTOM"><span class="token">{{AXIS_BOTTOM}}</span></div>
-              <div class="axis-label" style="right:10px; bottom:10px" id="var-axisRight" data-var="AXIS_RIGHT"><span class="token">{{AXIS_RIGHT}}</span></div>
-            </div>
-          </div>
-        </section>
-
-      </div>
-    </div>
-  </div>
-
-  <script>
-
+<script src="./report-data.js"></script>
+<script>
     /**
      * Populate this object from your Python build_report.py (or JSON) and everything
      * with a data-var token can be swapped, plus charts get rendered.
@@ -1067,7 +1757,7 @@
         HEADER_CHIP_2: "3",
         HEADER_CHIP_3: "XT",
 
-        MACROS_TITLE: "Protein/Carb/Fat",
+        MACROS_TITLE: "Macronutrient Breakdown",
         PROTEIN_LABEL: "Protein",
         PROTEIN_PCT: "40.0%",
         CARB_LABEL: "Carbs",
@@ -1639,8 +2329,8 @@ function renderBars(){
       host.innerHTML = "";
       host.style.display = "flex";
       host.style.alignItems = "flex-end";
-	  host.style.justifyContent = "flex-start"; // IMPORTANT
-	  host.style.gap = "18px";                  // controls group spacing
+	  host.style.justifyContent = "space-between"; // evenly distribute groups
+	  host.style.gap = "12px";                  // tighter & consistent
 	  host.style.padding = "18px 14px";
       host.style.height = "260px";
 
@@ -1728,7 +2418,8 @@ function renderBars(){
         const label = (/^daily\s+cal(or(ie)?)?\s+goal$/i.test(labelRaw) || /^daily\s+caloric\s+intake$/i.test(labelRaw)) ? "CICO Goal" : labelRaw;
 
         const group = document.createElement("div");
-		group.style.flex = "0 0 auto";  // shrink to content, no stretching
+		group.style.flex = "1 1 0";     // equal-width columns for perfect alignment
+		group.style.minWidth = "0";
         group.style.display = "flex";
         group.style.flexDirection = "column";
         group.style.alignItems = "center";
@@ -1801,7 +2492,10 @@ function renderBars(){
           bar.style.border = "1px solid rgba(255,255,255,.08)";
 
           bar.classList.add("bar");
-          bar.setAttribute("tabindex","0");
+                    // Ensure animation CSS can target prev vs new bars
+          if((seriesLabel||"").toLowerCase()==="prev") bar.classList.add("bar-prev");
+          if((seriesLabel||"").toLowerCase()==="new")  bar.classList.add("bar-curr");
+bar.setAttribute("tabindex","0");
           // attach hover tooltip
           attachBarTip(bar, {
             label: metricLabel || "",
@@ -1939,10 +2633,79 @@ function renderBars(){
       });
     }
 
+
+    // ----- Recomp Summary: bind tiles directly to the same bars data used by "Composition changes" -----
+    function _normKey(s){
+      return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"").trim();
+    }
+    function _findLabelIndex(labels, candidates){
+      const map = {};
+      for(let i=0;i<(labels||[]).length;i++){
+        map[_normKey(labels[i])] = i;
+      }
+      for(const c of (candidates||[])){
+        const k = _normKey(c);
+        if(k in map) return map[k];
+      }
+      return -1;
+    }
+    function _fmtNum(x, opts){
+      const n = Number(x);
+      if(!isFinite(n)) return "—";
+      const dec = (opts && opts.decimals !== undefined) ? opts.decimals : 0;
+      try{
+        return n.toLocaleString(undefined, {minimumFractionDigits: dec, maximumFractionDigits: dec});
+      }catch(e){
+        return String(dec ? n.toFixed(dec) : Math.round(n));
+      }
+    }
+    function _setRecompTileValue(tileKeyText, valueText){
+      const root = document.querySelector(".recomp-summary");
+      if(!root) return;
+      const tiles = Array.from(root.querySelectorAll(".recomp-kpi"));
+      const want = _normKey(tileKeyText);
+      for(const t of tiles){
+        const kEl = t.querySelector(".k");
+        const vEl = t.querySelector(".v");
+        if(!kEl || !vEl) continue;
+        if(_normKey(kEl.textContent) === want){
+          vEl.textContent = valueText;
+          return;
+        }
+      }
+    }
+    function renderRecompFromBars(){
+      if(!window.REPORT_DATA || !window.REPORT_DATA.bars) return;
+
+      const bNorm = normalizeBarsInput(window.REPORT_DATA.bars);
+      const labels = bNorm.labels || [];
+      const prev = bNorm.prev || [];
+      const curr = bNorm.curr || [];
+
+      // These MUST match the "Composition changes" source-of-truth (bars.curr)
+      const idxWeight = _findLabelIndex(labels, ["Weight"]);
+      const idxTdee   = _findLabelIndex(labels, ["TDEE"]);
+      const idxCico   = _findLabelIndex(labels, ["CICO Goal","Daily Calorie Goal","Daily Caloric Intake","Daily Calorie Intake","CICO"]);
+
+      if(idxCico >= 0)   _setRecompTileValue("Calorie goal", _fmtNum(curr[idxCico], {decimals:0}));
+      if(idxWeight >= 0) _setRecompTileValue("Weight", _fmtNum(curr[idxWeight], {decimals: (Math.abs(Number(curr[idxWeight]))%1>0)?1:0 }));
+      if(idxTdee >= 0)   _setRecompTileValue("TDEE", _fmtNum(curr[idxTdee], {decimals:0}));
+
+      // Daily steps comes from GUI-saved field (not in bars by default)
+      const steps = (window.REPORT_DATA.dailySteps ?? window.REPORT_DATA.steps ?? window.REPORT_DATA.body?.steps ?? window.REPORT_DATA.tokens?.DAILY_STEPS);
+      if(steps !== undefined && steps !== null && String(steps).trim() !== ""){
+        const stepNum = String(steps).replace(/[^\d.-]/g,"");
+        _setRecompTileValue("Daily steps", _fmtNum(stepNum, {decimals:0}));
+      }
+    }
+
+
 applyTokens();
     renderDonut();
-    renderBars();
+    renderBars("chart-bars");
+  if(document.getElementById("chart-bars-bl")) renderBars("chart-bars-bl");
     renderMacroCompare();
+    renderRecompFromBars();
 
 // populate inverted comparison table (Prev/New as rows, metrics as columns)
 (function(){
@@ -1957,10 +2720,13 @@ applyTokens();
   const prev = bNorm.prev || [];
   const curr = bNorm.curr || [];
 
+  const table = headRow.closest("table");
+  if(table) table.style.setProperty("--comp-cols", String(Math.max(1, labels.length)));
+
   // reset (in case of hot reload)
-  headRow.innerHTML = "<th></th>";
-  rowOld.innerHTML = '<td class="row-label">Prev</td>';
-  rowNew.innerHTML = '<td class="row-label">New</td>';
+  headRow.innerHTML = "";
+  rowOld.innerHTML = "";
+  rowNew.innerHTML = "";
 
   for(let i=0;i<labels.length;i++){
         const labelRaw = labels[i] || "";
@@ -1973,12 +2739,12 @@ applyTokens();
     headRow.appendChild(th);
 
     const tdOld = document.createElement("td");
-    tdOld.className = "old";
+    tdOld.className = "prev";
     tdOld.textContent = prev[i];
     rowOld.appendChild(tdOld);
 
     const tdNew = document.createElement("td");
-    tdNew.className = "new";
+    tdNew.className = "curr";
     tdNew.textContent = curr[i];
     rowNew.appendChild(tdNew);
   }
@@ -2129,6 +2895,162 @@ applyTokens();
 requestAnimationFrame(renderLines);
     window.addEventListener("resize", ()=>requestAnimationFrame(renderLines));
   
+
+/* ===== Dietary Changes horizontal macro bars (Prev vs New) ===== */
+(function(){
+  function fmtPct(x){
+    const s = (x>=0?"+":"") + x.toFixed(1) + "%";
+    return s;
+  }
+
+  function num(v){
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  // Pull macro grams from your *actual* REPORT_DATA shape (report-data.js)
+  // New grams are in REPORT_DATA.bar.{protein_g, carbs_g, fat_g}
+  // Prev grams: optional; we look for common keys. If missing, we fall back to New (so you still see bars).
+  function getPrevNewGrams(){
+    const RD = window.REPORT_DATA || {};
+
+    const bar = RD.bar || {};
+    const curr = [
+      num(bar.protein_g),
+      num(bar.carbs_g),
+      num(bar.fat_g),
+    ];
+
+    const prevBar =
+      RD.prev_bar ||
+      RD.prevBar  ||
+      RD.bar_prev ||
+      RD.prev     ||
+      null;
+
+    const prev = prevBar ? [
+      num(prevBar.protein_g ?? prevBar.protein),
+      num(prevBar.carbs_g   ?? prevBar.carbs),
+      num(prevBar.fat_g     ?? prevBar.fat),
+    ] : curr.slice(); // fallback: show 0% change but not blank
+
+    return { prev, curr };
+  }
+
+  function getLabelsAndColors(){
+    const RD = window.REPORT_DATA || {};
+    const m = Array.isArray(RD.macros) ? RD.macros : [];
+    const labels = [
+      String((m[0] && m[0].label) || "Protein"),
+      String((m[1] && m[1].label) || "Carbs"),
+      String((m[2] && m[2].label) || "Fat"),
+    ];
+    // Match donut slice colors EXACTLY: use REPORT_DATA.macros[i].color
+    const colors = [
+      String((m[0] && m[0].color) || "#00C2C7"),
+      String((m[1] && m[1].color) || "#FF8A00"),
+      String((m[2] && m[2].color) || "#D64B5A"),
+    ];
+    return { labels, colors };
+  }
+
+  function renderDietaryMacroBars(){
+    const host = document.getElementById("dietaryMacroBars");
+    if(!host) return;
+
+    const { prev, curr } = getPrevNewGrams();
+    const { labels, colors } = getLabelsAndColors();
+
+    host.innerHTML = "";
+
+    for(let i=0;i<3;i++){
+      const label = labels[i] || "";
+      const p = num(prev[i] || 0);
+      const c = num(curr[i] || 0);
+      const localMax = Math.max(1, p, c);
+      const color = colors[i] || "#999";
+
+      const group = document.createElement("div");
+      group.className = "hGroup";
+
+      const labelCol = document.createElement("div");
+      labelCol.className = "hLabelCol";
+      labelCol.innerHTML = `<div class="hLabel">${label}</div>`;
+
+      const barsCol = document.createElement("div");
+      barsCol.className = "hBarsCol";
+
+      const makeBar = (val, cls)=>{
+        const bar = document.createElement("div");
+        bar.className = "bar " + cls;
+
+        // Make bar length match the numeric grams relationship clearly.
+        // Scale within each macro pair: longest (prev/new) = 100% width.
+        const pct = (val > 0) ? Math.max(0, Math.min(100, (val / localMax) * 100)) : 0;
+        bar.style.setProperty("--w", pct.toFixed(1) + "%");
+        bar.style.width = pct.toFixed(1) + "%";
+
+        // SAME color as donut slice; style difference is prev vs new
+        bar.style.background = color;
+        return bar;
+      };
+
+      // PREV row
+      const prevRow = document.createElement("div");
+      prevRow.className = "barRow";
+      const prevTag = document.createElement("div");
+      prevTag.className = "tag";
+      prevTag.textContent = "Prev";
+      const prevBarEl = makeBar(p, "bar-prev");
+      const prevVal = document.createElement("div");
+      prevVal.className = "valG";
+      prevVal.textContent = Math.round(p) + " g";
+      prevRow.appendChild(prevTag);
+      prevRow.appendChild(prevBarEl);
+      prevRow.appendChild(prevVal);
+
+      // NEW row
+      const currRow = document.createElement("div");
+      currRow.className = "barRow";
+      const currTag = document.createElement("div");
+      currTag.className = "tag";
+      currTag.textContent = "New";
+      const currBarEl = makeBar(c, "bar-curr");
+      const currVal = document.createElement("div");
+      currVal.className = "valG";
+      currVal.textContent = Math.round(c) + " g";
+      currRow.appendChild(currTag);
+      currRow.appendChild(currBarEl);
+      currRow.appendChild(currVal);
+
+      barsCol.appendChild(prevRow);
+      barsCol.appendChild(currRow);
+
+      // % change
+      const pctEl = document.createElement("div");
+      const delta = c - p;
+      const pct = (p===0) ? null : (delta/Math.abs(p))*100;
+      let cls = "neutral";
+      if(pct !== null){
+        cls = delta>0 ? "good" : (delta<0 ? "bad" : "neutral");
+      }
+      const arrow = (pct===null) ? "→" : (delta>0 ? "↑" : (delta<0 ? "↓" : "→"));
+      pctEl.className = "pct " + cls;
+      pctEl.textContent = (pct===null) ? "N/A" : `${arrow} ${fmtPct(pct)}`;
+
+      group.appendChild(labelCol);
+      group.appendChild(barsCol);
+      group.appendChild(pctEl);
+      host.appendChild(group);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    try{ renderDietaryMacroBars(); }catch(e){ console.warn("Dietary macro bars render failed:", e); }
+  });
+})();
+/* ============================================================ */
+
 </script>
 </body>
 </html>
