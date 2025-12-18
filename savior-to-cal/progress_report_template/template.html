@@ -214,7 +214,53 @@
     #card-macros .val{text-align:right;font-variant-numeric: tabular-nums;font-weight:1000;letter-spacing:.2px;font-size:13px;line-height:1.05}
     #card-macros .val small{display:block;font-weight:800;font-size:11px;color:rgba(255,255,255,.64);margin-top:2px}
 
-    /* Tooltip */
+    
+    /* --- Real-time macro adjust controls (Carbs/Fat) --- */
+    #card-macros .macroCtrl{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-top:6px;
+      width:100%;
+    }
+    #card-macros .macroCtrl .macroStep{
+      width:24px;height:24px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color: rgba(255,255,255,.86);
+      font-weight:950;
+      line-height:22px;
+      cursor:pointer;
+      display:grid;
+      place-items:center;
+      padding:0;
+    }
+    #card-macros .macroCtrl .macroStep:active{ transform: translateY(1px); }
+    #card-macros .macroCtrl input[type="range"]{
+      flex:1 1 auto;
+      min-width:90px;
+      accent-color: rgba(120,220,140,.95);
+    }
+    #card-macros .macroCtrl input[type="number"]{
+      width:72px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(10,12,16,.45);
+      color: rgba(255,255,255,.90);
+      padding:6px 8px;
+      font-weight:900;
+      font-variant-numeric: tabular-nums;
+      outline:none;
+    }
+    #card-macros .macroCtrl .unit{
+      font-size:11px;
+      color: rgba(255,255,255,.55);
+      font-weight:850;
+      margin-left:-4px;
+    }
+
+/* Tooltip */
     #card-macros .tip{
       position:absolute;z-index:6;pointer-events:none;
       transform: translate(-50%, -112%);
@@ -1527,10 +1573,239 @@
 }
 /* ======================================================================= */
 
+
+/* ===== KPI ARROWS (goal-aware) ===== */
+.recomp-kpi .v{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.kpi-arrow{
+  font-size:18px;
+  font-weight:900;
+  line-height:1;
+  opacity:0;
+}
+.kpi-arrow.up{
+  opacity:1;
+  color: rgba(120,255,180,.95);
+  text-shadow:
+    0 0 6px rgba(120,255,180,.6),
+    0 0 14px rgba(120,255,180,.45),
+    0 0 28px rgba(120,255,180,.25);
+  animation: arrowPulseUp 1.4s ease-in-out infinite;
+}
+.kpi-arrow.up::before{ content:"↑"; }
+
+.kpi-arrow.down{
+  opacity:1;
+  color: rgba(255,120,120,.95);
+  text-shadow:
+    0 0 6px rgba(255,120,120,.6),
+    0 0 14px rgba(255,120,120,.45),
+    0 0 28px rgba(255,120,120,.25);
+  animation: arrowPulseDown 1.4s ease-in-out infinite;
+}
+.kpi-arrow.down::before{ content:"↓"; }
+
+@keyframes arrowPulseUp{
+  0%{ transform: translateY(0) scale(1); }
+  50%{ transform: translateY(-2px) scale(1.15); }
+  100%{ transform: translateY(0) scale(1); }
+}
+@keyframes arrowPulseDown{
+  0%{ transform: translateY(0) scale(1); }
+  50%{ transform: translateY(2px) scale(1.15); }
+  100%{ transform: translateY(0) scale(1); }
+}
+
+
+/* ===== TOP-RIGHT BAR CHART GRID BACKGROUND ===== */
+#card-bars .chart{
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      rgba(255,255,255,.07) 0px,
+      rgba(255,255,255,.07) 1px,
+      rgba(255,255,255,0) 1px,
+      rgba(255,255,255,0) 28px
+    ),
+    repeating-linear-gradient(
+      to top,
+      rgba(255,255,255,.05) 0px,
+      rgba(255,255,255,.05) 1px,
+      rgba(255,255,255,0) 1px,
+      rgba(255,255,255,0) 28px
+    );
+  background-origin: content-box;
+  background-clip: content-box;
+}
+
+
+/* ===== Approximation marker: visibly squiggly (~) ===== */
+.recomp-kpi .approx{
+  font-family: "Comic Sans MS","Segoe Script","Bradley Hand","Apple Chancery","Brush Script MT",cursive;
+  font-weight: 900;
+  display:inline-block;
+  margin-right: 2px;
+  transform: rotate(-6deg) scale(1.05);
+  text-shadow:
+    0 0 6px rgba(255,255,255,.45),
+    0 0 14px rgba(255,255,255,.25);
+  opacity:.95;
+}
+
+/* ===== Inline change arrows for bottom-right KPIs ===== */
+.kpi-inline{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+
+.kpi-inline .chg-arrow{
+  font-size:14px;
+  font-weight:950;
+  line-height:1;
+  display:inline-block;
+  transform: translateY(-1px);
+}
+
+.kpi-inline .chg-arrow.up{
+  color: rgba(120,220,140,.95);
+  text-shadow:
+    0 0 6px rgba(120,220,140,.6),
+    0 0 14px rgba(120,220,140,.45);
+}
+
+.kpi-inline .chg-arrow.down{
+  color: rgba(255,120,120,.95);
+  text-shadow:
+    0 0 6px rgba(255,120,120,.6),
+    0 0 14px rgba(255,120,120,.45);
+}
+
+.kpi-inline .chg-arrow.up::before{ content:"↑"; }
+.kpi-inline .chg-arrow.down::before{ content:"↓"; }
+
+
+/* ===== PATCH: macro info "pods" (right of donut) — prevent text overlap ===== */
+#card-macros .macroInfo{ min-width:0; }
+#card-macros .legend{ gap:12px; }
+
+/* Make each pod taller + allow wrapping safely */
+#card-macros .row{
+  display:grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  gap:12px !important;
+  align-items:start !important;
+  padding:14px 14px !important;
+  border-radius:16px !important;
+  min-height:74px;            /* gives room for 2 lines + percent */
+}
+
+/* Left column (label + grams/cals) */
+#card-macros .row > div:first-child{
+  min-width:0;
+}
+#card-macros .k{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:950;
+  letter-spacing:.2px;
+  font-size:14px;
+  line-height:1.15;
+}
+#card-macros .meta{
+  margin-top:6px !important;
+  font-size:12px !important;
+  line-height:1.15 !important;
+  color:rgba(255,255,255,.72) !important;
+  font-weight:800 !important;
+  white-space:normal !important;
+}
+
+/* Right column (percent + optional subtext) */
+#card-macros .val{
+  text-align:right !important;
+  font-variant-numeric: tabular-nums;
+  font-weight:1000;
+  font-size:14px !important;
+  line-height:1.05 !important;
+  white-space:nowrap !important;
+  padding-top:2px;
+}
+#card-macros .val small{
+  display:block;
+  font-weight:850;
+  font-size:11px !important;
+  line-height:1.05 !important;
+  margin-top:6px !important;
+  color:rgba(255,255,255,.62) !important;
+}
+
+/* If any controls are inside the pods, keep them from colliding */
+#card-macros .row input,
+#card-macros .row button{
+  max-width:100%;
+}
+/* ===== END PATCH ===== */
+
+
+/* ===== Responsive viewport scaling (Bootstrap-like) =====
+   - Keeps the report crisp and centered at any window size
+   - Scales the whole 1620x1620 design to fit the viewport
+   - Disabled during export (?export=1) so PDF/PNG stays exact
+========================================================= */
+html, body{
+  width:100%;
+  height:100%;
+}
+
+body{
+  /* Let the viewport wrapper handle centering/padding */
+  display:block;
+  min-height:100vh;
+  padding:0 !important;
+  align-items:unset !important;
+  justify-content:unset !important;
+}
+
+#viewport{
+  width:100vw;
+  height:100vh;
+  display:flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding:24px;
+  overflow:auto;
+
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+
+  padding-top: 24px;
+}
+
+#pageWrap{
+  position:relative;
+  /* JS sets exact pixel width/height to match the scaled box */
+}
+
+#page{ position: relative;
+  left:0; top:0;
+  transform-origin: top left;
+}
+
+/* On very small screens, allow a bit of breathing room */
+@media (max-width: 820px){
+  #viewport{ padding:14px; }
+}
+/* ===== END responsive scaling ===== */
+
 </style>
 </head>
 <body>
-<div class="page" id="page">
+<div id="viewport"><div id="pageWrap"><div class="page" id="page">
 <div class="inner">
 <div class="header">
 <div class="title">
@@ -1740,9 +2015,70 @@
 </section>
 </div>
 </div>
+</div>
+</div>
 
 <script src="./report-data.js"></script>
+
 <script>
+/* ===== fitToViewport(): scale the entire 1620x1620 report to any window size ===== */
+(function(){
+  const DESIGN_W = 1620;
+  const DESIGN_H = 1620;
+
+  function fitToViewport(){
+    const qs = new URLSearchParams(window.location.search);
+    const exporting = qs.get("export") === "1"; // used by export.py
+    const page = document.getElementById("page");
+    const wrap = document.getElementById("pageWrap");
+    const vp   = document.getElementById("viewport");
+    if(!page || !wrap || !vp) return;
+
+    // During export: lock to exact design pixels (no scaling)
+    if(exporting){
+      page.style.transform = "scale(1)";
+      page.style.width  = DESIGN_W + "px";
+      page.style.height = DESIGN_H + "px";
+      wrap.style.width  = DESIGN_W + "px";
+      wrap.style.height = DESIGN_H + "px";
+      vp.style.overflow = "hidden";
+      return;
+    }
+
+    const pad = (window.innerWidth <= 820) ? 14 : 24;
+    const vw = Math.max(320, window.innerWidth  - pad*2);
+    const vh = Math.max(320, window.innerHeight - pad*2);
+
+    // Scale down to fit; never scale above 1 (keeps type crisp)
+    let s = Math.min(vw / DESIGN_W, vh / DESIGN_H, 1.25);
+    s = Math.max(1, s);
+
+    page.style.width  = DESIGN_W + "px";
+    page.style.height = DESIGN_H + "px";
+    page.style.transform = "scale(" + s.toFixed(4) + ")";
+
+    // Transform doesn't affect layout, so we size the wrapper to the scaled box for true centering
+    wrap.style.width  = Math.round(DESIGN_W * s) + "px";
+    wrap.style.height = Math.round(DESIGN_H * s) + "px";
+  }
+
+  // Make it available (export.py calls it once)
+  window.fitToViewport = fitToViewport;
+
+  // Debounced resize
+  let raf = null;
+  function schedule(){
+    if(raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(fitToViewport);
+  }
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  document.addEventListener("DOMContentLoaded", fitToViewport);
+})();
+</script>
+
+<script>
+  window.__MACRO_OVERRIDES = window.__MACRO_OVERRIDES || {};
     /**
      * Populate this object from your Python build_report.py (or JSON) and everything
      * with a data-var token can be swapped, plus charts get rendered.
@@ -1766,7 +2102,7 @@
         FAT_PCT: "25.0%",
         MACROS_FOOTNOTE: "Auto-calculated from daily macro targets.",
 
-        BARS_TITLE: "Composition changes",
+        BARS_TITLE: "Composition Changes",
         LEGEND_PREV: "",
         LEGEND_CUR: "",
         TABLE_TITLE: "Dietary Changes",
@@ -2013,16 +2349,33 @@
     return { cico, wt };
   }
 
+  function clampNum(n, min, max){
+    n = Number(n);
+    if(Number.isNaN(n)) return min;
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function applyMacroOverrides(items){
+    const ov = window.__MACRO_OVERRIDES || {};
+    return items.map(it=>{
+      if((it.key === "Carbs" || it.key === "Fat") && ov[it.key] != null){
+        const g = Math.max(0, Math.round(Number(ov[it.key])));
+        if(!Number.isNaN(g)) return { ...it, grams: g };
+      }
+      return it;
+    });
+  }
+
   function getMacroDataFromReport(){
     const { cico, wt } = getCicoAndWeight();
 
     // If we can’t find either value, fall back to your existing defaults
     if(!cico || !wt){
-      return [
-        { key:"Protein", grams:180, color:getComputedStyle(document.documentElement).getPropertyValue('--m1').trim() },
+          return applyMacroOverrides([
+{ key:"Protein", grams:180, color:getComputedStyle(document.documentElement).getPropertyValue('--m1').trim() },
         { key:"Carbs",   grams:220, color:getComputedStyle(document.documentElement).getPropertyValue('--m2').trim() },
         { key:"Fat",     grams:70,  color:getComputedStyle(document.documentElement).getPropertyValue('--m3').trim() },
-      ];
+    ]);
     }
 
     // Your rule:
@@ -2039,11 +2392,11 @@
     const carbsG = Math.round(carbCal / 4);
     const fatG   = Math.round(fatCal / 9);
 
-    return [
-      { key:"Protein", grams:proteinG, color:getComputedStyle(document.documentElement).getPropertyValue('--m1').trim() },
+        return applyMacroOverrides([
+{ key:"Protein", grams:proteinG, color:getComputedStyle(document.documentElement).getPropertyValue('--m1').trim() },
       { key:"Carbs",   grams:carbsG,   color:getComputedStyle(document.documentElement).getPropertyValue('--m2').trim() },
       { key:"Fat",     grams:fatG,     color:getComputedStyle(document.documentElement).getPropertyValue('--m3').trim() },
-    ];
+    ]);
   }
 
 
@@ -2064,31 +2417,86 @@
     return g * 4;
   }
 
+  
   function renderLegend(items, totalCal){
     const el = document.getElementById("legend");
     if(!el) return;
     el.innerHTML = "";
+
     items.forEach(it=>{
       const cal = macroCalories(it);
       const pct = totalCal ? Math.round((cal/totalCal)*100) : 0;
+
+      const canAdjust = (it.key === "Carbs" || it.key === "Fat");
+      const grams = Math.round(Number(it.grams||0));
+      const minG = 0;
+      const maxG = (it.key === "Fat") ? 200 : 600;
+
+      const ctrl = canAdjust ? `
+        <div class="macroCtrl" data-key="${it.key}">
+          <button class="macroStep" type="button" data-key="${it.key}" data-delta="-5">−</button>
+          <input class="macroRange" data-key="${it.key}" type="range" min="${minG}" max="${maxG}" step="5" value="${clampNum(grams, minG, maxG)}">
+          <input class="macroNum" data-key="${it.key}" type="number" min="${minG}" max="${maxG}" step="1" value="${clampNum(grams, minG, maxG)}">
+          <span class="unit">g</span>
+          <button class="macroStep" type="button" data-key="${it.key}" data-delta="5">+</button>
+        </div>
+      ` : "";
 
       const row = document.createElement("div");
       row.className = "row";
       row.innerHTML = `
         <div>
-          <div class="k">
-            <span class="sw" style="background:${it.color}"></span>
-            ${it.key}
-          </div>
-          <div class="meta">${it.grams} g • ${cal} cal</div>
+          <div class="k"><span class="sw" style="background:${it.color}"></span>${it.key}</div>
+          <div class="meta">${grams} g • ${Math.round(cal)} cal</div>
+          ${ctrl}
         </div>
         <div class="val">
           ${pct}%<small>of total</small>
         </div>
       `;
       el.appendChild(row);
+
+      if(canAdjust){
+        const range = row.querySelector(".macroRange");
+        const num = row.querySelector(".macroNum");
+        const steps = row.querySelectorAll(".macroStep");
+
+        function setG(next){
+          const g = clampNum(next, minG, maxG);
+          window.__MACRO_OVERRIDES = window.__MACRO_OVERRIDES || {};
+          window.__MACRO_OVERRIDES[it.key] = g;
+          // Re-render donut + legend in real-time
+          if(typeof renderDonut === "function"){
+            renderDonut();
+          }
+        }
+
+        range.addEventListener("input", (e)=>{
+          const g = clampNum(e.target.value, minG, maxG);
+          if(num) num.value = g;
+          setG(g);
+        });
+
+        num.addEventListener("input", (e)=>{
+          const g = clampNum(e.target.value, minG, maxG);
+          if(range) range.value = g;
+          setG(g);
+        });
+
+        steps.forEach(btn=>{
+          btn.addEventListener("click", ()=>{
+            const delta = Number(btn.getAttribute("data-delta") || 0);
+            const base = Number(num ? num.value : range.value);
+            const g = clampNum(base + delta, minG, maxG);
+            if(num) num.value = g;
+            if(range) range.value = g;
+            setG(g);
+          });
+        });
+      }
     });
   }
+
 
   function attachTooltip(path, info){
     const wrap = document.getElementById("donutWrap");
@@ -2634,7 +3042,7 @@ bar.setAttribute("tabindex","0");
     }
 
 
-    // ----- Recomp Summary: bind tiles directly to the same bars data used by "Composition changes" -----
+    // ----- Recomp Summary: bind tiles directly to the same bars data used by "Composition Changes" -----
     function _normKey(s){
       return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"").trim();
     }
@@ -2682,10 +3090,63 @@ bar.setAttribute("tabindex","0");
       const prev = bNorm.prev || [];
       const curr = bNorm.curr || [];
 
-      // These MUST match the "Composition changes" source-of-truth (bars.curr)
+      // These MUST match the "Composition Changes" source-of-truth (bars.curr)
       const idxWeight = _findLabelIndex(labels, ["Weight"]);
       const idxTdee   = _findLabelIndex(labels, ["TDEE"]);
       const idxCico   = _findLabelIndex(labels, ["CICO Goal","Daily Calorie Goal","Daily Caloric Intake","Daily Calorie Intake","CICO"]);
+
+      // Recomp metrics (Fat change / Lean mass / Strength)
+      // Prefer values computed in Python (build_report.py) if present, otherwise compute here.
+      const r = (window.REPORT_DATA && window.REPORT_DATA.recomp) ? window.REPORT_DATA.recomp : null;
+
+      const idxBf   = _findLabelIndex(labels, ["Bodyfat %","Body Fat %","Bodyfat","Body Fat"]);
+      const idxPull = _findLabelIndex(labels, ["Pull-Ups","Pullups","Pull Ups"]);
+      const idxPush = _findLabelIndex(labels, ["Push-Ups","Pushups","Push Ups"]);
+
+      function _fmtSignedLb(x){
+        const n = Number(x || 0);
+        const sign = (n > 0) ? "+" : ""; // negative already has '-'
+        return sign + _fmtNum(n, {decimals:1}) + " lb";
+      }
+      function _fmtSignedPct(x){
+        const n = Number(x || 0);
+        const sign = (n > 0) ? "+" : "";
+        return sign + _fmtNum(n, {decimals:0}) + "%";
+      }
+      function _pctChange(a,b){
+        const aa = Number(a||0), bb = Number(b||0);
+        const denom = Math.max(Math.abs(aa), 1);
+        return ((bb - aa) / denom) * 100;
+      }
+
+      if(r){
+        if(r.fat_change_lb !== undefined)  _setRecompTileValue("Fat change", _fmtSignedLb(r.fat_change_lb));
+        if(r.lean_change_lb !== undefined) _setRecompTileValue("Lean mass", _fmtSignedLb(r.lean_change_lb));
+        if(r.strength_pct !== undefined)   _setRecompTileValue("Strength", _fmtSignedPct(r.strength_pct));
+      } else {
+        // Compute from bars (fat + lean use weight + bf%, strength uses pull/push % change)
+        const wtPrev = (idxWeight>=0) ? Number(prev[idxWeight]||0) : 0;
+        const wtCurr = (idxWeight>=0) ? Number(curr[idxWeight]||0) : 0;
+        const bfPrev = (idxBf>=0) ? Number(prev[idxBf]||0) : 0;
+        const bfCurr = (idxBf>=0) ? Number(curr[idxBf]||0) : 0;
+
+        const fatPrev = wtPrev * (bfPrev/100);
+        const fatCurr = wtCurr * (bfCurr/100);
+        const fatChange = (fatCurr - fatPrev);
+        const leanPrev = Math.max(wtPrev - fatPrev, 0);
+        const leanCurr = Math.max(wtCurr - fatCurr, 0);
+        const leanChange = (leanCurr - leanPrev);
+
+        const pPull = (idxPull>=0) ? _pctChange(prev[idxPull], curr[idxPull]) : null;
+        const pPush = (idxPush>=0) ? _pctChange(prev[idxPush], curr[idxPush]) : null;
+        const pctVals = [pPull, pPush].filter(v => v !== null && v !== undefined && !Number.isNaN(v));
+        const strength = pctVals.length ? (pctVals.reduce((a,b)=>a+b,0) / pctVals.length) : 0;
+
+        _setRecompTileValue("Fat change", _fmtSignedLb(fatChange));
+        _setRecompTileValue("Lean mass", _fmtSignedLb(leanChange));
+        _setRecompTileValue("Strength", _fmtSignedPct(strength));
+      }
+
 
       if(idxCico >= 0)   _setRecompTileValue("Calorie goal", _fmtNum(curr[idxCico], {decimals:0}));
       if(idxWeight >= 0) _setRecompTileValue("Weight", _fmtNum(curr[idxWeight], {decimals: (Math.abs(Number(curr[idxWeight]))%1>0)?1:0 }));
@@ -3052,5 +3513,116 @@ requestAnimationFrame(renderLines);
 /* ============================================================ */
 
 </script>
+
+<script>
+(function(){
+  const goal = (window.REPORT_DATA && (REPORT_DATA.goal || REPORT_DATA.tokens?.GOAL) || "").toLowerCase();
+
+  document.querySelectorAll('.recomp-kpi').forEach(kpi => {
+    const label = kpi.querySelector('.k')?.textContent.toLowerCase() || "";
+    const valEl = kpi.querySelector('.kpi-val');
+    const arrowEl = kpi.querySelector('.kpi-arrow');
+    if (!valEl || !arrowEl) return;
+
+    const txt = valEl.textContent.trim();
+    const isNegative = txt.startsWith('-');
+    let isGood = !isNegative;
+
+    // Fat logic flips based on goal
+    if (label.includes('fat')) {
+      if (goal === 'cut') {
+        isGood = isNegative;   // fat going down on cut = good
+      } else if (goal === 'gain') {
+        isGood = !isNegative; // fat going up on gain = good
+      }
+    }
+
+    arrowEl.classList.toggle('up', isGood);
+    arrowEl.classList.toggle('down', !isGood);
+  });
+})();
+</script>
+
+
+<script>
+(function(){
+  // 1) Squiggly approximation marker for Lean Mass & Fat Change
+  document.querySelectorAll('.recomp-kpi').forEach(kpi => {
+    const label = (kpi.querySelector('.k')?.textContent || "").toLowerCase();
+    const v = kpi.querySelector('.v');
+    if (!v) return;
+
+    if ((label.includes('lean') || label.includes('fat')) && !v.querySelector('.approx')){
+      const t = v.textContent.trim();
+      v.innerHTML = '<span class="approx">~</span>' + t;
+    }
+  });
+
+  // 2) Inline arrows for Calorie goal, Weight, Daily steps (based on prev/new from REPORT_DATA.bars)
+  const data = window.REPORT_DATA || {};
+  const bars = data.bars || {};
+  const labels = bars.labels || [];
+  const prev = bars.prev || [];
+  const curr = bars.curr || [];
+
+  function norm(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,""); }
+  function idx(name){
+    const n = norm(name);
+    for(let i=0;i<labels.length;i++){
+      if(norm(labels[i]) === n) return i;
+    }
+    return -1;
+  }
+  function num(v){
+    const m = String(v||"").match(/-?\d+(?:\.\d+)?/);
+    return m ? parseFloat(m[0]) : 0;
+  }
+
+  const map = {
+    "calorie goal": ["Daily Calories","Calorie Goal","Calories","Daily Calorie Goal"],
+    "weight": ["Weight"],
+    "daily steps": ["Daily Steps","Steps"]
+  };
+
+  document.querySelectorAll('.recomp-kpi').forEach(kpi => {
+    const label = (kpi.querySelector('.k')?.textContent || "").toLowerCase();
+    const v = kpi.querySelector('.v');
+    if (!v) return;
+
+    let keys = null;
+    Object.keys(map).forEach(k=>{
+      if(label.includes(k)) keys = map[k];
+    });
+    if (!keys) return;
+
+    let i = -1;
+    for (const k of keys){
+      i = idx(k);
+      if (i>=0) break;
+    }
+    if (i<0) return;
+
+    const pv = num(prev[i]);
+    const cv = num(curr[i]);
+    if (!isFinite(pv) || !isFinite(cv) || pv === cv) return;
+
+    const dir = cv > pv ? 'up' : 'down';
+    const wrap = document.createElement('span');
+    wrap.className = 'kpi-inline';
+
+    const arrow = document.createElement('span');
+    arrow.className = 'chg-arrow ' + dir;
+
+    const text = document.createElement('span');
+    text.textContent = v.textContent;
+
+    wrap.appendChild(text);
+    wrap.appendChild(arrow);
+    v.innerHTML = '';
+    v.appendChild(wrap);
+  });
+})();
+</script>
+
 </body>
 </html>

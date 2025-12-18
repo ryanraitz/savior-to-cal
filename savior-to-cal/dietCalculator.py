@@ -822,9 +822,10 @@ class DietCalculator(QWidget):
                 prev_data = None
         else:
             prev_data = None
-
         res = self.last_results
 
+        # Daily steps (for Recomp tiles)
+        steps_val = int(self._num(res.get("steps", 0), 0))
         # Current values
         weight_lb = self._num(res.get("weight_lb", 0))
         bf_pct = self._num(res.get("bf_percent", 0))
@@ -898,6 +899,7 @@ class DietCalculator(QWidget):
             "REPORT_SUBTITLE": "",
             "CLIENT_LABEL": client_name,
             "REPORT_DATE": report_date,
+            "DAILY_STEPS": str(steps_val),
             "HEADER_CHIP_1": "CUT" if direction == "lose" else ("GAIN" if direction == "gain" else "MAINT"),
             "HEADER_CHIP_2": "",
             "HEADER_CHIP_3": "XT",
@@ -937,6 +939,7 @@ class DietCalculator(QWidget):
         }
 
         data = {
+            "dailySteps": steps_val,
             "tokens": tokens,
             "macros": [
                 {"key": "Protein", "value": p_pct, "color": "var(--orange)"},

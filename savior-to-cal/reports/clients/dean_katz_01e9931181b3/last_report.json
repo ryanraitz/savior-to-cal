@@ -1,9 +1,11 @@
 {
+  "dailySteps": 5000,
   "tokens": {
     "REPORT_TITLE": "Goal Tracker",
     "REPORT_SUBTITLE": "",
     "CLIENT_LABEL": "Dean Katz",
-    "REPORT_DATE": "12.15.25",
+    "REPORT_DATE": "12.17.25",
+    "DAILY_STEPS": "5000",
     "HEADER_CHIP_1": "GAIN",
     "HEADER_CHIP_2": "",
     "HEADER_CHIP_3": "XT",
@@ -11,9 +13,9 @@
     "PROTEIN_LABEL": "Protein",
     "PROTEIN_PCT": "27%",
     "CARB_LABEL": "Carbs",
-    "CARB_PCT": "46%",
+    "CARB_PCT": "45%",
     "FAT_LABEL": "Fat",
-    "FAT_PCT": "27%",
+    "FAT_PCT": "28%",
     "MACROS_FOOTNOTE": "Auto-calculated from daily macro targets.",
     "BARS_TITLE": "Composition changes",
     "TABLE_TITLE": "Dietary Changes",
@@ -21,14 +23,14 @@
     "TABLE_COL_2": "Old",
     "TABLE_COL_3": "New",
     "ROW_1_LABEL": "Protein",
-    "ROW_1_MID": "150 g",
-    "ROW_1_VALUE": "165 g",
+    "ROW_1_MID": "165 g",
+    "ROW_1_VALUE": "168 g",
     "ROW_2_LABEL": "Carbs",
-    "ROW_2_MID": "239 g",
-    "ROW_2_VALUE": "280 g",
+    "ROW_2_MID": "280 g",
+    "ROW_2_VALUE": "277 g",
     "ROW_3_LABEL": "Fats",
-    "ROW_3_MID": "64 g",
-    "ROW_3_VALUE": "75 g",
+    "ROW_3_MID": "75 g",
+    "ROW_3_VALUE": "74 g",
     "LINE_TITLE": "Goal Timeline",
     "AXIS_TOP": "Weight (lb)",
     "AXIS_BOTTOM": "Start",
@@ -42,12 +44,12 @@
     },
     {
       "key": "Carbs",
-      "value": 46,
+      "value": 45,
       "color": "var(--teal)"
     },
     {
       "key": "Fat",
-      "value": 27,
+      "value": 28,
       "color": "var(--teal2)"
     }
   ],
@@ -61,25 +63,25 @@
       "Push-Ups"
     ],
     "prev": [
-      150.0,
-      10.0,
-      2505,
-      2130,
-      10,
-      30
-    ],
-    "curr": [
       165.0,
       12.0,
       2829,
       2454,
       15,
       35
+    ],
+    "curr": [
+      168.0,
+      13.0,
+      2820,
+      2445,
+      20,
+      40
     ]
   },
   "goalTimeline": {
-    "startWeight": 165.0,
-    "goalWeight": 170.0,
+    "startWeight": 168.0,
+    "goalWeight": 172.0,
     "estWeeksMin": 10,
     "estWeeksMax": 12,
     "rateLbPerWeek": 0.9,

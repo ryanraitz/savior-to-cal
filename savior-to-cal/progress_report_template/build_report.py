@@ -79,6 +79,25 @@ def main() -> None:
     tokens = report_data.get("tokens", {}) or {}
 
     # ------------------------------------------------------------
+    # FORCE header + section titles
+    # (HTML uses {{REPORT_TITLE}}, {{REPORT_SUBTITLE}}, {{MACROS_TITLE}}, {{BARS_TITLE}})
+    # This prevents old/default titles in report.json from overriding your basehtml.
+    # ------------------------------------------------------------
+    tokens["REPORT_TITLE"] = "Progress Report"
+    tokens["REPORT_SUBTITLE"] = "A coach-generated results summary for the client, including macros, adherence, and trend lines."
+    tokens["MACROS_TITLE"] = "Macronutrient Breakdown"
+    tokens["BARS_TITLE"] = "Composition Changes"
+    report_data["tokens"] = tokens
+
+    # ------------------------------------------------------------
+    # FORCE section titles (HTML uses {{MACROS_TITLE}} / {{BARS_TITLE}})
+    # This prevents old/default titles in report.json from overriding your basehtml.
+    # ------------------------------------------------------------
+    tokens["MACROS_TITLE"] = "Macronutrient Breakdown"
+    tokens["BARS_TITLE"] = "Composition Changes"
+    report_data["tokens"] = tokens
+
+    # ------------------------------------------------------------
     # Guarantee macro grams for Dietary Changes bars (bar / prev_bar)
     # Derived from tokens ROW_#_MID / ROW_#_VALUE (strings like "150 g")
     # ------------------------------------------------------------
@@ -93,6 +112,86 @@ def main() -> None:
         "fat_g":     _num_from_token(tokens.get("ROW_3_MID")),
     }
 
+
+
+    # ------------------------------------------------------------
+    # Recomp KPIs (Fat change / Lean mass / Strength)
+    # Source of truth: report_data["bars"] prev/curr (same as "Composition changes")
+    # ------------------------------------------------------------
+    def _norm_label(s: str) -> str:
+        return re.sub(r"[^a-z0-9]+", "", str(s or "").strip().lower())
+
+    def _find_idx(labels, *candidates) -> int:
+        lab = [_norm_label(x) for x in (labels or [])]
+        for c in candidates:
+            cn = _norm_label(c)
+            if cn in lab:
+                return lab.index(cn)
+        return -1
+
+    bars_obj = report_data.get("bars") or {}
+    labels = bars_obj.get("labels") or []
+    prev = bars_obj.get("prev") or []
+    curr = bars_obj.get("curr") or []
+
+    # Indices (support your common label spellings)
+    i_wt   = _find_idx(labels, "Weight", "Current Weight")
+    i_bf   = _find_idx(labels, "Bodyfat %", "Body Fat %", "Bodyfat", "Body Fat")
+    i_pull = _find_idx(labels, "Pull-Ups", "Pullups", "Pull Ups", "Pullups (max)")
+    i_push = _find_idx(labels, "Push-Ups", "Pushups", "Push Ups", "Pushups (max)")
+
+    def _safe_at(arr, idx, default=0.0):
+        try:
+            return float(arr[idx])
+        except Exception:
+            return float(default)
+
+    wt_prev = _safe_at(prev, i_wt, 0.0) if i_wt >= 0 else 0.0
+    wt_curr = _safe_at(curr, i_wt, 0.0) if i_wt >= 0 else 0.0
+    bf_prev = _safe_at(prev, i_bf, 0.0) if i_bf >= 0 else 0.0
+    bf_curr = _safe_at(curr, i_bf, 0.0) if i_bf >= 0 else 0.0
+
+    # Fat mass + lean mass (lb)
+    fat_prev = wt_prev * (bf_prev / 100.0) if wt_prev > 0 and bf_prev > 0 else 0.0
+    fat_curr = wt_curr * (bf_curr / 100.0) if wt_curr > 0 and bf_curr > 0 else 0.0
+    lean_prev = max(wt_prev - fat_prev, 0.0)
+    lean_curr = max(wt_curr - fat_curr, 0.0)
+
+    # Convention:
+    # - fat_change_lb is NEGATIVE when fat is LOST (e.g. -6.8 lb)
+    # - lean_change_lb is POSITIVE when lean mass is GAINED (e.g. +2.1 lb)
+    fat_change_lb = round(fat_curr - fat_prev, 1)
+    lean_change_lb = round(lean_curr - lean_prev, 1)
+
+    # Strength % (blend pull-ups + push-ups % change; robust when prev is 0)
+    pull_prev = _safe_at(prev, i_pull, 0.0) if i_pull >= 0 else 0.0
+    pull_curr = _safe_at(curr, i_pull, 0.0) if i_pull >= 0 else 0.0
+    push_prev = _safe_at(prev, i_push, 0.0) if i_push >= 0 else 0.0
+    push_curr = _safe_at(curr, i_push, 0.0) if i_push >= 0 else 0.0
+
+    def _pct_change(a, b):
+        # returns percent change from a -> b
+        denom = max(abs(a), 1.0)
+        return ((b - a) / denom) * 100.0
+
+    # If only one is present, use it; otherwise average both
+    pct_pull = _pct_change(pull_prev, pull_curr) if (i_pull >= 0) else None
+    pct_push = _pct_change(push_prev, push_curr) if (i_push >= 0) else None
+    pct_vals = [x for x in (pct_pull, pct_push) if x is not None]
+    strength_pct = round(sum(pct_vals) / len(pct_vals), 0) if pct_vals else 0.0
+
+    # Save into report_data for template JS to bind
+    report_data["recomp"] = {
+        "fat_change_lb": fat_change_lb,
+        "lean_change_lb": lean_change_lb,
+        "strength_pct": strength_pct,
+        "inputs": {
+            "weight_prev": wt_prev, "weight_curr": wt_curr,
+            "bf_prev": bf_prev, "bf_curr": bf_curr,
+            "pull_prev": pull_prev, "pull_curr": pull_curr,
+            "push_prev": push_prev, "push_curr": push_curr,
+        }
+    }
 
     # ------------------------------------------------------------
     # FORCE donut (macros) colors + ensure label exists
